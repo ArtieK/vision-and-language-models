@@ -125,8 +125,17 @@ def get_params() -> Dict:
       }
     - return params
     """
-    
-    raise NotImplementedError("Implement get_params() to return generation kwargs.")
+
+    params = {
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "max_new_tokens": 100,
+        "repetition_penalty": 1.5,
+        "do_sample": True,
+        "return_full_text": False
+    }
+
+    return params
 
 def train_cpu(data_path: str):
     """
@@ -213,8 +222,18 @@ def generate_cpu(out_file="generated_distilgpt.txt"):
     # Create text generation pipeline
     gen = pipeline("text-generation", model=src, tokenizer=tok, device=-1,
                    pad_token_id=tok.eos_token_id, eos_token_id=tok.eos_token_id)  # CPU pipeline
-    
-    raise NotImplementedError("Finish the short write loop to produce Generations.txt.")
+
+    params = get_params()
+
+    with open(out_file, 'w') as f:
+        for i, prompt in enumerate(PROMPTS):
+            for j in range(3):
+                result = gen(prompt, **params)[0]["generated_text"]
+
+                f.write(f"=== Prompt {i} (Sample {j}) ===\n")
+                f.write(f"Prompt: {prompt}\n")
+                f.write(f"=== Generation ===\n")
+                f.write(f"{result}\n\n")
 
 if __name__ == "__main__":
     """
